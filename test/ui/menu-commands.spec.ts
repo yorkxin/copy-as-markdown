@@ -15,6 +15,8 @@ vi.mock('../../src/lib/menu-visibility-settings.js', () => ({
 
 const AllBuiltInsVisible = {
   singleLink: true,
+  allTabs: true,
+  selectedTabs: true,
   tabLinkList: true,
   tabTaskList: true,
   tabTitleList: true,
@@ -110,6 +112,14 @@ describe('menu commands UI', () => {
     await startPage();
 
     await expect.element(page.getByText('Copy as Custom Format 3 (Jira Ticket)')).toBeVisible();
+  });
+
+  it('can hide all tabs independently of selected tabs and individual styles', async () => {
+    await startPage();
+    await page.getByTestId('builtin-allTabs').click();
+    expect(menuVisibilityMock.setBuiltIn).toHaveBeenCalledWith('allTabs', false);
+    await expect.element(page.getByTestId('builtin-selectedTabs')).toBeChecked();
+    expect(menuVisibilityMock.setCustomFormat).not.toHaveBeenCalled();
   });
 
   it('saves a built-in change immediately', async () => {

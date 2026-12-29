@@ -162,27 +162,21 @@ function createFirefoxSpecificMenus(
     || builtInStyles.tabUrlList
     || multipleLinksFormats.length > 0;
 
-  if (shouldShowAnyTabSection) {
+  if (shouldShowAnyTabSection && builtInStyles.allTabs) {
     menus = menus.concat({
       id: 'separator-tab-1',
       type: 'separator',
       contexts: ['tab'],
     });
-  }
-
-  if (shouldShowAnyTabSection) {
     menus = menus.concat(createAllTabsMenus(multipleLinksFormats, builtInStyles));
   }
 
-  if (shouldShowAnyTabSection) {
+  if (shouldShowAnyTabSection && builtInStyles.selectedTabs) {
     menus = menus.concat({
       id: 'separator-tab-2',
       type: 'separator',
       contexts: ['tab'],
     });
-  }
-
-  if (shouldShowAnyTabSection) {
     menus = menus.concat(createSelectedTabsMenus(multipleLinksFormats, builtInStyles));
   }
 

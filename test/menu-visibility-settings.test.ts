@@ -27,6 +27,8 @@ describe('menu visibility settings', () => {
 
       expect(builtIn).toEqual({
         singleLink: true,
+        allTabs: true,
+        selectedTabs: true,
         tabLinkList: true,
         tabTaskList: true,
         tabTitleList: true,
@@ -34,6 +36,16 @@ describe('menu visibility settings', () => {
       });
       expect(customFormats).toHaveLength(10);
       expect(customFormats.every(format => format.showInMenus)).toBe(false);
+    });
+
+    it('hides a tab scope without discarding its styles and restores it on reset', async () => {
+      await MenuVisibilitySettings.setBuiltIn('allTabs', false);
+      const { builtIn } = await MenuVisibilitySettings.getAll();
+      expect(builtIn.allTabs).toBe(false);
+      expect(builtIn.selectedTabs).toBe(true);
+      expect(builtIn.tabLinkList).toBe(true);
+      await MenuVisibilitySettings.reset();
+      expect((await MenuVisibilitySettings.getAll()).builtIn.allTabs).toBe(true);
     });
 
     it('reads persisted visibility for both kinds', async () => {

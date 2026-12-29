@@ -30,6 +30,8 @@ describe('contextMenuService', () => {
   function makeBuiltInProvider(overrides: Partial<BuiltInStyleSettings> = {}) {
     const defaults: BuiltInStyleSettings = {
       singleLink: true,
+      allTabs: true,
+      selectedTabs: true,
       tabLinkList: true,
       tabTaskList: true,
       tabTitleList: false,
@@ -309,6 +311,30 @@ describe('contextMenuService', () => {
       expect(createMock).toHaveBeenCalledWith(expect.objectContaining({ id: 'highlighted-tabs-link-as-task-list' }));
       expect(createMock).toHaveBeenCalledWith(expect.objectContaining({ id: 'highlighted-tabs-title-as-list' }));
       expect(createMock).toHaveBeenCalledWith(expect.objectContaining({ id: 'highlighted-tabs-url-as-list' }));
+    });
+
+    it.each([
+      [true, false],
+      [false, true],
+      [false, false],
+    ])('respects tab scopes for built-in and custom commands (all %s, selected %s)', async (allTabs, selectedTabs) => {
+      const calls: browser.menus._CreateCreateProperties[] = [];
+      const menus: ContextMenusAPI = {
+        create: (properties) => { calls.push(properties); },
+        remove: vi.fn(async () => {}),
+        removeAll: vi.fn(async () => {}),
+      };
+      const formats: CustomFormatsListProvider = {
+        list: vi.fn(async context => context === 'multiple-links' ? [createMockCustomFormat('1', 'Example') as any] : []),
+      };
+      await createContextMenuService(menus, formats, makeBuiltInProvider({ allTabs, selectedTabs })).createAll();
+
+      const ids = calls.map(menu => menu.id);
+      expect(ids.includes('all-tabs-link-as-list')).toBe(allTabs);
+      expect(ids.includes('all-tabs-custom-format-1')).toBe(allTabs);
+      expect(ids.includes('highlighted-tabs-link-as-list')).toBe(selectedTabs);
+      expect(ids.includes('highlighted-tabs-custom-format-1')).toBe(selectedTabs);
+      expect(ids.filter(id => id?.startsWith('separator-tab-'))).toHaveLength(allTabs || selectedTabs ? 1 : 0);
     });
 
     it('should create no built-in tab menus when all are disabled', async () => {

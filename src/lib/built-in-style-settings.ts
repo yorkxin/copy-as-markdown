@@ -1,5 +1,7 @@
 export type BuiltInStyleKey
   = | 'singleLink'
+    | 'allTabs'
+    | 'selectedTabs'
     | 'tabLinkList'
     | 'tabTaskList'
     | 'tabTitleList'
@@ -7,6 +9,8 @@ export type BuiltInStyleKey
 
 export interface BuiltInStyleSettings {
   singleLink: boolean;
+  allTabs: boolean;
+  selectedTabs: boolean;
   tabLinkList: boolean;
   tabTaskList: boolean;
   tabTitleList: boolean;
@@ -15,6 +19,8 @@ export interface BuiltInStyleSettings {
 
 const StorageKeys: Record<BuiltInStyleKey, string> = {
   singleLink: 'builtin.style.singleLink',
+  allTabs: 'builtin.style.allTabs',
+  selectedTabs: 'builtin.style.selectedTabs',
   tabLinkList: 'builtin.style.tabLinkList',
   tabTaskList: 'builtin.style.tabTaskList',
   tabTitleList: 'builtin.style.tabTitleList',
@@ -23,6 +29,8 @@ const StorageKeys: Record<BuiltInStyleKey, string> = {
 
 const defaultSettings: BuiltInStyleSettings = {
   singleLink: true,
+  allTabs: true,
+  selectedTabs: true,
   tabLinkList: true,
   tabTaskList: true,
   tabTitleList: true,
@@ -32,6 +40,8 @@ const defaultSettings: BuiltInStyleSettings = {
 function toStorage(settings: BuiltInStyleSettings): Record<string, boolean> {
   return {
     [StorageKeys.singleLink]: settings.singleLink,
+    [StorageKeys.allTabs]: settings.allTabs,
+    [StorageKeys.selectedTabs]: settings.selectedTabs,
     [StorageKeys.tabLinkList]: settings.tabLinkList,
     [StorageKeys.tabTaskList]: settings.tabTaskList,
     [StorageKeys.tabTitleList]: settings.tabTitleList,
@@ -48,6 +58,8 @@ export default {
 
     return {
       singleLink: Boolean(stored[StorageKeys.singleLink]),
+      allTabs: stored[StorageKeys.allTabs] !== false,
+      selectedTabs: stored[StorageKeys.selectedTabs] !== false,
       tabLinkList: Boolean(stored[StorageKeys.tabLinkList]),
       tabTaskList: Boolean(stored[StorageKeys.tabTaskList]),
       tabTitleList: Boolean(stored[StorageKeys.tabTitleList]),

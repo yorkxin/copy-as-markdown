@@ -104,6 +104,8 @@ describe('popup UI', () => {
     getAllBuiltInStylesMock.mockImplementation(async () => {
       return {
         singleLink: true,
+        allTabs: true,
+        selectedTabs: true,
         tabLinkList: false,
         tabTaskList: false,
         tabTitleList: false,
@@ -127,6 +129,25 @@ describe('popup UI', () => {
     await expect.element(page.getByText('Selected Tabs (Alpha)')).toBeVisible();
     await expect.element(page.getByText('Current Tab (Gamma)')).toBeVisible();
     await expect.element(page.getByText('All Tabs (Beta)')).not.toBeInTheDocument();
+  });
+
+  it('hides the entire all-tabs section including custom formats and the extra divider', async () => {
+    getAllBuiltInStylesMock.mockResolvedValueOnce({
+      singleLink: true,
+      allTabs: false,
+      selectedTabs: true,
+      tabLinkList: true,
+    });
+    listMock.mockResolvedValueOnce([{ slot: '1', displayName: 'Alpha', showInMenus: true }]);
+    listMock.mockResolvedValueOnce([]);
+    document.dispatchEvent(new Event('DOMContentLoaded'));
+    await (window as any).__popupReady;
+
+    expect(document.querySelector('#actions-export-all')?.classList.contains('is-hidden')).toBe(true);
+    expect(document.querySelector('#actions-export-highlighted')?.classList.contains('is-hidden')).toBe(false);
+    expect(document.querySelector('#divider-between-tab-groups')?.classList.contains('is-hidden')).toBe(true);
+    expect(document.querySelector('#all-tabs-custom-format-1')).not.toBeNull();
+    expect(document.querySelector('#highlighted-tabs-custom-format-1')).not.toBeNull();
   });
 
   it('has working button click handlers', async () => {

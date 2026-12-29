@@ -72,11 +72,13 @@ function toggleButtonVisibility(id: string, visible: boolean): void {
   }
 }
 
-function updateSectionVisibility(): void {
+function updateSectionVisibility(settings: BuiltInStyleSettings): void {
   const sections = [actionsExportCurrent, actionsExportAll, actionsExportHighlighted];
   const visibility = sections.map((section) => {
     if (!section) return false;
-    const hasVisibleButton = section.querySelector('button:not(.is-hidden)') !== null;
+    const enabled = (section !== actionsExportAll || settings.allTabs)
+      && (section !== actionsExportHighlighted || settings.selectedTabs);
+    const hasVisibleButton = enabled && section.querySelector('button:not(.is-hidden)') !== null;
     section.classList.toggle('is-hidden', !hasVisibleButton);
     return hasVisibleButton;
   });
@@ -284,7 +286,7 @@ async function getActiveTabId(crWindow: browser.windows.Window): Promise<number>
   return -1;
 }
 
-async function loadCustomFormats(): Promise<void> {
+async function loadCustomFormats(settings: BuiltInStyleSettings): Promise<void> {
   if (!actionsExportAll || !actionsExportHighlighted || !actionsExportCurrent) return;
 
   actionsExportAll.querySelectorAll('[id^="all-tabs-custom-format"]').forEach(el => el.remove());
@@ -323,7 +325,7 @@ async function loadCustomFormats(): Promise<void> {
       actionsExportCurrent.appendChild(btn);
     });
 
-  updateSectionVisibility();
+  updateSectionVisibility(settings);
 }
 
 function wireStaticButtons(): void {
@@ -380,7 +382,7 @@ function applyBuiltInVisibility(settings: BuiltInStyleSettings): void {
   toggleButtonVisibility('all-tabs-url-as-list', settings.tabUrlList);
   toggleButtonVisibility('highlighted-tabs-url-as-list', settings.tabUrlList);
 
-  updateSectionVisibility();
+  updateSectionVisibility(settings);
 }
 
 function isTabsPermissionError(error: unknown): boolean {
@@ -406,7 +408,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const styles = await BuiltInStyleSettingsStorage.getAll();
       applyBuiltInVisibility(styles);
 
-      await loadCustomFormats();
+      await loadCustomFormats(styles);
       const pendingFeedback = await consumePendingPopupFeedback();
       ready = true;
       setButtonsDisabled(false);
