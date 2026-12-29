@@ -1,4 +1,5 @@
 import Mustache from 'mustache';
+import { withFormatFields } from './custom-format-fields.js';
 import type { TabList } from './tabs.js';
 
 // Templates produce Markdown, so values bypass Mustache's default HTML escaping.
@@ -52,7 +53,7 @@ export default class CustomFormat {
   }
 
   render(input: RenderInput | RenderInputLink): string {
-    return Mustache.render(this.template, input);
+    return Mustache.render(this.template, withFormatFields(this.template, input));
   }
 
   get displayName(): string {

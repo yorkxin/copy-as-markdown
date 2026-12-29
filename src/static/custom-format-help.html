@@ -53,6 +53,41 @@
       <div class="box content">
         <h2 class="title is-3">Custom Format Help</h2>
         <p>Write the template in the Mustache template language. </p>
+        <h2 id="link-fields" class="title is-4">Link fields and fallbacks</h2>
+        <p>Start a custom template with an optional <code>@url</code> or <code>@title</code> comment.
+          Use <code>:name</code> for a field you want to reuse. Each link gets its own
+          <code>{{#match}}</code> section when all supplied rules match. Use
+          <code>{{^match}}</code> to keep other links in the output. Built-in formats stay unchanged.</p>
+        <p>For a GitHub issue, capture the owner, repository and issue number. The original title and URL
+          are still available.</p>
+        <pre><code>{{! @url https://github.com/:owner/:repo-name/issues/:issue_num }}
+{{#match}}"{{title}}" [{{owner}}/{{repo-name}}#{{issue_num}}]({{url}}){{/match}}{{^match}}[{{title}}]({{url}}){{/match}}</code></pre>
+        <p>For multiple links, put the rules before the loop. Here the query parameter <code>v</code>
+          supplies the video ID. Other query parameters and the fragment can vary.</p>
+        <pre><code>{{! @url https://www.youtube.com/watch?v=:video_id }}
+{{#links}}
+- {{#match}}[![{{title}}](https://img.youtube.com/vi/{{video_id}}/maxresdefault.jpg)]({{url}}){{/match}}{{^match}}[{{title}}]({{url}}){{/match}}
+{{/links}}</code></pre>
+        <p>To remove a site suffix, capture the part of the title you want to keep. This example
+          applies only to Stack Overflow. A final <code>/*</code> accepts any remaining path.</p>
+        <pre><code>{{! @url https://stackoverflow.com/* }}
+{{! @title :subject - Stack Overflow }}
+[{{#match}}{{subject}}{{/match}}{{^match}}{{title}}{{/match}}]({{url}})</code></pre>
+        <details>
+          <summary>How matches work</summary>
+          <ul>
+            <li>Use one rule of each kind at most, outside loops. Field names start with a letter
+              and may contain letters, digits, hyphens and underscores. Give every field a different name.</li>
+            <li>URL rules compare the HTTP or HTTPS origin and path. A field captures a whole, nonempty
+              path segment or the first value of a named query parameter. Path segments keep their
+              URL encoding. The browser decodes query parameters. No page is fetched.</li>
+            <li>Title rules use literal separators from left to right, with an exact prefix and suffix.
+              For example, <code>(:count) :subject - YouTube</code> splits a title with a leading count.
+              Regular expression operators are treated as literal text.</li>
+            <li>Group headings have no URL and do not match. Each nested link is checked separately.
+              To try the preview input, use <code>{{! @url https://example.com/:id }}</code>.</li>
+          </ul>
+        </details>
         <h2 class="title is-4">Multiple Tabs</h2>
         <p>The input object contains 2 attributes:
           <code>links</code> for flattened links, and <code>grouped</code> for links grouped in Tab Groups

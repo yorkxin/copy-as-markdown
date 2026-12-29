@@ -39,6 +39,14 @@ describe('custom format UI', () => {
     expect(preview.value).toContain('tmpl');
   });
 
+  it('previews matches and rejects duplicate captures', async () => {
+    const input = page.getByLabelText('Template');
+    await input.fill('{{! @url https://example.com/:id }}\n{{#links}}{{#match}}#{{id}}{{/match}}{{/links}}');
+    expect((document.getElementById('preview') as HTMLTextAreaElement).value).toBe('#1#2#3#4#5#6#7');
+    await input.fill('{{! @url https://example.com/:id/:id }}');
+    await expect.element(page.getByRole('button', { name: 'Save' })).not.toBeEnabled();
+  });
+
   it('shows template error and disables save on render failure', async () => {
     const templateInput = page.getByLabelText('Template');
     await templateInput.fill('{{');
