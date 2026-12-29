@@ -10,6 +10,7 @@ export class UI {
   elInputName: HTMLInputElement;
   elInputTemplate: HTMLInputElement;
   elShowInMenus: HTMLInputElement;
+  elDecodeUrls: HTMLInputElement;
   elPreview: HTMLTextAreaElement;
   elErrorTemplate: HTMLParagraphElement;
   elSave: HTMLButtonElement;
@@ -40,23 +41,26 @@ export class UI {
     const elInputName = doc.getElementById('input-name') as HTMLInputElement | null;
     const elInputTemplate = doc.getElementById('input-template') as HTMLInputElement | null;
     const elShowInMenus = doc.getElementById('input-show-in-menus') as HTMLInputElement | null;
+    const elDecodeUrls = doc.getElementById('input-decode-urls') as HTMLInputElement | null;
     const elPreview = doc.getElementById('preview') as HTMLTextAreaElement | null;
     const elErrorTemplate = doc.getElementById('error-template') as HTMLParagraphElement | null;
     const elSave = doc.getElementById('save') as HTMLButtonElement | null;
     const elSampleInput = doc.getElementById('sample-input');
 
-    if (!elInputName || !elInputTemplate || !elShowInMenus || !elPreview || !elErrorTemplate || !elSave || !elSampleInput) {
+    if (!elInputName || !elInputTemplate || !elShowInMenus || !elDecodeUrls || !elPreview || !elErrorTemplate || !elSave || !elSampleInput) {
       throw new Error('Missing required DOM elements');
     }
 
     this.elInputName = elInputName;
     this.elInputTemplate = elInputTemplate;
     this.elShowInMenus = elShowInMenus;
+    this.elDecodeUrls = elDecodeUrls;
     this.elPreview = elPreview;
     this.elErrorTemplate = elErrorTemplate;
     this.elSave = elSave;
 
     elSampleInput.textContent = JSON.stringify(this.sampleInput, null, 2);
+    this.elDecodeUrls.addEventListener('change', () => this.renderPreview());
 
     this.elInputTemplate.addEventListener('input', () => {
       this.renderPreview();
@@ -79,6 +83,7 @@ export class UI {
     this.elInputName.value = customFormat.name === '' ? this.defaultName() : customFormat.name;
     this.elInputTemplate.value = customFormat.template;
     this.elShowInMenus.checked = customFormat.showInMenus;
+    this.elDecodeUrls.checked = customFormat.decodeUrls;
     this.renderPreview();
   }
 
@@ -89,6 +94,7 @@ export class UI {
       name: this.elInputName.value,
       template: this.elInputTemplate.value,
       showInMenus: this.elShowInMenus.checked,
+      decodeUrls: this.elDecodeUrls.checked,
     });
   }
 

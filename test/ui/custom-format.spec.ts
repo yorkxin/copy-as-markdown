@@ -49,3 +49,23 @@ describe('custom format UI', () => {
     await expect.element(errorMessage).not.toHaveClass('is-hdden');
   });
 });
+
+it('previews Unicode URLs and loads the saved choice', async () => {
+  await loadCustomFormatHtml();
+  const ui = new UI(document, '1', 'single-link');
+  ui.sampleInput = { title: 'Sample', url: 'https://x/%E7%8C%AB', number: 1 };
+  ui.load(new CustomFormat({
+    context: 'single-link',
+    slot: '1',
+    name: '',
+    template: '{{url}}',
+    showInMenus: false,
+    decodeUrls: true,
+  }));
+  const checkbox = page.getByLabelText('Show Unicode characters in URLs');
+  await expect.element(checkbox).toBeChecked();
+  expect(ui.elPreview.value).toBe('https://x/猫');
+  await checkbox.click();
+  expect(ui.current().decodeUrls).toBe(false);
+  expect(ui.elPreview.value).toBe('https://x/%E7%8C%AB');
+});

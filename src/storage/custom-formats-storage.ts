@@ -11,6 +11,7 @@ export default {
       [storageKeyOf(context, slot, 'name')]: '',
       [storageKeyOf(context, slot, 'template')]: '',
       [storageKeyOf(context, slot, 'show_in_menus')]: false,
+      [storageKeyOf(context, slot, 'decode_urls')]: false,
     });
 
     return new CustomFormat({
@@ -19,6 +20,7 @@ export default {
       name: stored[storageKeyOf(context, slot, 'name')] as string,
       template: stored[storageKeyOf(context, slot, 'template')] as string,
       showInMenus: stored[storageKeyOf(context, slot, 'show_in_menus')] as boolean,
+      decodeUrls: stored[storageKeyOf(context, slot, 'decode_urls')] === true,
     });
   },
 
@@ -49,6 +51,7 @@ export default {
       [storageKeyOf(context, slot, 'name')]: customFormat.name,
       [storageKeyOf(context, slot, 'template')]: customFormat.template,
       [storageKeyOf(context, slot, 'show_in_menus')]: customFormat.showInMenus,
+      [storageKeyOf(context, slot, 'decode_urls')]: customFormat.decodeUrls,
     };
 
     await browser.storage.sync.set(assignments);
