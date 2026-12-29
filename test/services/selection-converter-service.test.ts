@@ -40,7 +40,7 @@ describe('selectionConverterService', () => {
     expect(executeScript).toHaveBeenCalledWith(expect.objectContaining({
       target: { tabId: 123, allFrames: true },
       func: extractSelectionHtml,
-      args: [true],
+      args: [true, false],
     }));
     expect(convert).toHaveBeenCalledWith('<h1>Hi</h1>', turndownOptions);
   });
@@ -57,7 +57,7 @@ describe('selectionConverterService', () => {
     expect(executeScript).toHaveBeenCalledWith(expect.objectContaining({
       target: { tabId: 555, frameIds: [7] },
       func: extractSelectionHtml,
-      args: [false],
+      args: [false, false],
     }));
   });
 
@@ -72,8 +72,20 @@ describe('selectionConverterService', () => {
 
     expect(executeScript).toHaveBeenCalledWith(expect.objectContaining({
       target: { tabId: 556, frameIds: [0] },
-      args: [false],
+      args: [false, false],
     }));
+  });
+
+  it('applies image filtering before conversion and keeps it out of Turndown', async () => {
+    const executeScript = vi.fn(async () => [{ result: '<p>text</p>' }]);
+    const provider: TurndownOptionsProvider = {
+      getTurndownOptions: () => ({ headingStyle: 'atx', base64Images: 'omit' }),
+    };
+    const { converter, convert } = makeConverter();
+    const service = createSelectionConverterService({ executeScript }, provider, converter);
+    await service.convertSelectionToMarkdown(makeTab(456), 0);
+    expect(executeScript).toHaveBeenCalledWith(expect.objectContaining({ args: [false, true] }));
+    expect(convert).toHaveBeenCalledWith('<p>text</p>', { headingStyle: 'atx' });
   });
 
   it('returns empty string and does not convert when no frame has a selection', async () => {

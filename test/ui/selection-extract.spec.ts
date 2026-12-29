@@ -34,6 +34,28 @@ describe('extractSelectionHtml', () => {
     }
   });
 
+  it('optionally omits embedded base64 images only from the copied fragment', () => {
+    document.body.innerHTML = '<div id="s">Before<img src="data:image/png;base64,AAAA">'
+      + '<img src="data:image/svg+xml;charset=utf-8;BASE64,BBBB">After'
+      + '<img src="data:image/svg+xml,%3Csvg%2F%3E"><img src="/icon.png"></div>';
+    try {
+      selectNodeContents('#s');
+      const original = extractSelectionHtml(false);
+      expect(original).toContain('data:image/png;base64,AAAA');
+      expect(original).toContain('charset=utf-8;BASE64,BBBB');
+      const filtered = extractSelectionHtml(false, true);
+      expect(filtered).toContain('BeforeAfter');
+      expect(filtered).not.toMatch(/base64,/i);
+      expect(filtered).toContain('data:image/svg+xml,%3Csvg%2F%3E');
+      expect(filtered).toContain(`${location.origin}/icon.png`);
+      expect(extractSelectionHtml(false)).toBe(original);
+      expect(document.querySelectorAll('#s img')).toHaveLength(4);
+    } finally {
+      window.getSelection()?.removeAllRanges();
+      document.body.innerHTML = '';
+    }
+  });
+
   it('returns empty string when there is no selection', () => {
     window.getSelection()?.removeAllRanges();
     expect(extractSelectionHtml(false)).toBe('');

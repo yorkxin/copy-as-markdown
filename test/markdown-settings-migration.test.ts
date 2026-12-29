@@ -45,6 +45,7 @@ describe('markdown settings migration', () => {
         fence: '```',
         linkStyle: 'inlined',
         linkReferenceStyle: 'full',
+        base64Images: 'keep',
       });
       expect(await MultipleLinksSettings.getAll()).toEqual({
         bulletListMarker: '-',

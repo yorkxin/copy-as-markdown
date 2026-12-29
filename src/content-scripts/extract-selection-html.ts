@@ -2,7 +2,7 @@
  * Serialized into page frames, so it cannot reference other module members.
  * HTML-to-Markdown conversion happens outside the page.
  */
-export function extractSelectionHtml(onlyIfFocused: boolean): string {
+export function extractSelectionHtml(onlyIfFocused: boolean, omitBase64Images = false): string {
   // Keyboard shortcuts inject into every frame. Ancestors of the focused frame also
   // report hasFocus(), but their active element is the child frame, leaving one focused leaf.
   if (onlyIfFocused) {
@@ -32,6 +32,16 @@ export function extractSelectionHtml(onlyIfFocused: boolean): string {
   });
 
   container.querySelectorAll('img').forEach((value) => {
+    if (omitBase64Images) {
+      // Inspect only the metadata. The encoded payload can be several megabytes.
+      const src = value.getAttribute('src') ?? '';
+      const comma = src.indexOf(',');
+      const header = comma < 0 ? '' : src.slice(0, comma).trim().toLowerCase();
+      if (header.startsWith('data:image/') && header.endsWith(';base64')) {
+        value.remove();
+        return;
+      }
+    }
     value.setAttribute('src', value.src);
   });
 

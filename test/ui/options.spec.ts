@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 
 const selectionSettingsMock = {
-  keys: ['selection.markdown.bulletListMarker', 'selection.markdown.codeBlockStyle', 'selection.markdown.emDelimiter', 'selection.markdown.strongDelimiter', 'selection.markdown.headingStyle', 'selection.markdown.fence', 'selection.markdown.linkStyle', 'selection.markdown.linkReferenceStyle'],
+  keys: ['selection.markdown.bulletListMarker', 'selection.markdown.codeBlockStyle', 'selection.markdown.emDelimiter', 'selection.markdown.strongDelimiter', 'selection.markdown.headingStyle', 'selection.markdown.fence', 'selection.markdown.linkStyle', 'selection.markdown.linkReferenceStyle', 'selection.markdown.base64Images'],
   getAll: vi.fn(),
   setBulletListMarker: vi.fn(),
   setCodeBlockStyle: vi.fn(),
@@ -12,6 +12,7 @@ const selectionSettingsMock = {
   setHeadingStyle: vi.fn(),
   setFence: vi.fn(),
   setLinkStyle: vi.fn(),
+  setBase64Images: vi.fn(),
   setReferencedLinkStyle: vi.fn(),
 };
 
@@ -77,7 +78,7 @@ describe('copy selection options page', () => {
     vi.clearAllMocks();
     mockBrowser();
     ensureMarkdownSettingsMigratedMock.mockResolvedValue(undefined);
-    selectionSettingsMock.getAll.mockResolvedValue({ bulletListMarker: '-', codeBlockStyle: 'fenced', emDelimiter: '_', strongDelimiter: '**', headingStyle: 'atx', fence: '```', linkStyle: 'inlined', linkReferenceStyle: 'full' });
+    selectionSettingsMock.getAll.mockResolvedValue({ bulletListMarker: '-', codeBlockStyle: 'fenced', emDelimiter: '_', strongDelimiter: '**', headingStyle: 'atx', fence: '```', linkStyle: 'inlined', linkReferenceStyle: 'full', base64Images: 'keep' });
     selectionSettingsMock.setBulletListMarker.mockResolvedValue(undefined);
     selectionSettingsMock.setCodeBlockStyle.mockResolvedValue(undefined);
     selectionSettingsMock.setFencedCodeBlockStyle.mockResolvedValue(undefined);
@@ -86,9 +87,24 @@ describe('copy selection options page', () => {
     selectionSettingsMock.setHeadingStyle.mockResolvedValue(undefined);
     selectionSettingsMock.setFence.mockResolvedValue(undefined);
     selectionSettingsMock.setLinkStyle.mockResolvedValue(undefined);
+    selectionSettingsMock.setBase64Images.mockResolvedValue(undefined);
     selectionSettingsMock.setReferencedLinkStyle.mockResolvedValue(undefined);
     resetSelectionSettingsMock.mockResolvedValue(undefined);
     await loadPage();
+  });
+
+  it('defaults to keeping embedded images and saves the omit preference', async () => {
+    await startPage();
+    await expect.element(page.getByRole('radio', { name: 'Keep embedded images' })).toBeChecked();
+    await page.getByRole('radio', { name: 'Omit embedded images' }).click();
+    expect(selectionSettingsMock.setBase64Images).toHaveBeenCalledWith('omit');
+  });
+
+  it('restores the image preference if the write fails', async () => {
+    selectionSettingsMock.setBase64Images.mockRejectedValueOnce(new Error('quota'));
+    await startPage();
+    await page.getByRole('radio', { name: 'Omit embedded images' }).click();
+    await expect.element(page.getByRole('radio', { name: 'Keep embedded images' })).toBeChecked();
   });
 
   it('is the landing page for Copy Selection and owns only its own controls', async () => {
@@ -129,7 +145,7 @@ describe('copy selection options page', () => {
     });
     selectionSettingsMock.getAll.mockImplementation(async () => {
       order.push('read');
-      return { bulletListMarker: '*', codeBlockStyle: 'fenced', emDelimiter: '_', strongDelimiter: '**', headingStyle: 'atx', fence: '```', linkStyle: 'inlined', linkReferenceStyle: 'full' };
+      return { bulletListMarker: '*', codeBlockStyle: 'fenced', emDelimiter: '_', strongDelimiter: '**', headingStyle: 'atx', fence: '```', linkStyle: 'inlined', linkReferenceStyle: 'full', base64Images: 'keep' };
     });
 
     await startPage();
@@ -139,7 +155,7 @@ describe('copy selection options page', () => {
   });
 
   it('loads the persisted settings into the controls', async () => {
-    selectionSettingsMock.getAll.mockResolvedValue({ bulletListMarker: '*', codeBlockStyle: 'indented', emDelimiter: '_', strongDelimiter: '**', headingStyle: 'atx', fence: '```', linkStyle: 'inlined', linkReferenceStyle: 'full' });
+    selectionSettingsMock.getAll.mockResolvedValue({ bulletListMarker: '*', codeBlockStyle: 'indented', emDelimiter: '_', strongDelimiter: '**', headingStyle: 'atx', fence: '```', linkStyle: 'inlined', linkReferenceStyle: 'full', base64Images: 'keep' });
 
     await startPage();
 
@@ -362,7 +378,7 @@ describe('copy selection options page', () => {
   it('shows the persisted value and flashes when a save fails', async () => {
     await startPage();
     selectionSettingsMock.setBulletListMarker.mockRejectedValueOnce(new Error('fail'));
-    selectionSettingsMock.getAll.mockResolvedValue({ bulletListMarker: '*', codeBlockStyle: 'fenced', emDelimiter: '_', strongDelimiter: '**', headingStyle: 'atx', fence: '```', linkStyle: 'inlined', linkReferenceStyle: 'full' });
+    selectionSettingsMock.getAll.mockResolvedValue({ bulletListMarker: '*', codeBlockStyle: 'fenced', emDelimiter: '_', strongDelimiter: '**', headingStyle: 'atx', fence: '```', linkStyle: 'inlined', linkReferenceStyle: 'full', base64Images: 'keep' });
 
     await page.getByRole('radio', { name: /Plus Signs/ }).click();
     await flush();
@@ -372,9 +388,9 @@ describe('copy selection options page', () => {
   });
 
   it('resets only the Copy Selection context', async () => {
-    selectionSettingsMock.getAll.mockResolvedValue({ bulletListMarker: '*', codeBlockStyle: 'indented', emDelimiter: '*', strongDelimiter: '__', headingStyle: 'setext', fence: '~~~', linkStyle: 'referenced', linkReferenceStyle: 'shortcut' });
+    selectionSettingsMock.getAll.mockResolvedValue({ bulletListMarker: '*', codeBlockStyle: 'indented', emDelimiter: '*', strongDelimiter: '__', headingStyle: 'setext', fence: '~~~', linkStyle: 'referenced', linkReferenceStyle: 'shortcut', base64Images: 'keep' });
     await startPage();
-    selectionSettingsMock.getAll.mockResolvedValue({ bulletListMarker: '-', codeBlockStyle: 'fenced', emDelimiter: '_', strongDelimiter: '**', headingStyle: 'atx', fence: '```', linkStyle: 'inlined', linkReferenceStyle: 'full' });
+    selectionSettingsMock.getAll.mockResolvedValue({ bulletListMarker: '-', codeBlockStyle: 'fenced', emDelimiter: '_', strongDelimiter: '**', headingStyle: 'atx', fence: '```', linkStyle: 'inlined', linkReferenceStyle: 'full', base64Images: 'keep' });
 
     await page.getByTestId('reset-copy-selection').click();
     await vi.waitFor(() => expect(resetSelectionSettingsMock).toHaveBeenCalledTimes(1));
@@ -388,7 +404,7 @@ describe('copy selection options page', () => {
   });
 
   it('flashes and shows the persisted values when a reset fails', async () => {
-    selectionSettingsMock.getAll.mockResolvedValue({ bulletListMarker: '*', codeBlockStyle: 'fenced', emDelimiter: '_', strongDelimiter: '**', headingStyle: 'atx', fence: '```', linkStyle: 'referenced', linkReferenceStyle: 'shortcut' });
+    selectionSettingsMock.getAll.mockResolvedValue({ bulletListMarker: '*', codeBlockStyle: 'fenced', emDelimiter: '_', strongDelimiter: '**', headingStyle: 'atx', fence: '```', linkStyle: 'referenced', linkReferenceStyle: 'shortcut', base64Images: 'keep' });
     await startPage();
     resetSelectionSettingsMock.mockRejectedValueOnce(new Error('fail'));
 

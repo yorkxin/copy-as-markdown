@@ -8,6 +8,12 @@ export type Fence = '```' | '~~~';
 export type LinkStyle = 'inlined' | 'referenced';
 export type LinkReferenceStyle = 'full' | 'collapsed' | 'shortcut';
 
+export type Base64Images = 'keep' | 'omit';
+
+export function isBase64Images(value: unknown): value is Base64Images {
+  return value === 'keep' || value === 'omit';
+}
+
 export function isLinkStyle(value: unknown): value is LinkStyle {
   return value === 'inlined' || value === 'referenced';
 }
@@ -49,6 +55,7 @@ export const SelectionSettingKeys = {
   fence: 'selection.markdown.fence',
   linkStyle: 'selection.markdown.linkStyle',
   linkReferenceStyle: 'selection.markdown.linkReferenceStyle',
+  base64Images: 'selection.markdown.base64Images',
 } as const;
 
 export interface SelectionMarkdownSettings {
@@ -60,6 +67,7 @@ export interface SelectionMarkdownSettings {
   fence: Fence;
   linkStyle: LinkStyle;
   linkReferenceStyle: LinkReferenceStyle;
+  base64Images: Base64Images;
 }
 
 // Inline and list styles are following defaults from GitHub's Markdown Editor as of Sep 2026.
@@ -73,6 +81,7 @@ export const SelectionSettingDefaults: SelectionMarkdownSettings = {
   fence: '```',
   linkStyle: 'inlined',
   linkReferenceStyle: 'full',
+  base64Images: 'keep',
 };
 
 /** Reset is centralized in markdown-settings.ts because retiring the shared marker requires both contexts. */
@@ -94,6 +103,7 @@ export default {
     const fence = stored[SelectionSettingKeys.fence];
     const linkStyle = stored[SelectionSettingKeys.linkStyle];
     const linkReferenceStyle = stored[SelectionSettingKeys.linkReferenceStyle];
+    const base64Images = stored[SelectionSettingKeys.base64Images];
 
     return {
       bulletListMarker: isBulletListMarker(bulletListMarker)
@@ -110,7 +120,12 @@ export default {
       linkReferenceStyle: isLinkReferenceStyle(linkReferenceStyle)
         ? linkReferenceStyle
         : SelectionSettingDefaults.linkReferenceStyle,
+      base64Images: isBase64Images(base64Images) ? base64Images : SelectionSettingDefaults.base64Images,
     };
+  },
+
+  async setBase64Images(value: Base64Images): Promise<void> {
+    await browser.storage.sync.set({ [SelectionSettingKeys.base64Images]: value });
   },
 
   async setBulletListMarker(value: BulletListMarker): Promise<void> {

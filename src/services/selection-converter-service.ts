@@ -1,10 +1,11 @@
 import type { Options as TurndownOptions } from 'turndown';
+import type { Base64Images } from '../lib/selection-settings.js';
 import type { ScriptingAPI } from './shared-types.js';
 import type { MarkdownConverter } from './markdown-converter.js';
 import { extractSelectionHtml } from '../content-scripts/extract-selection-html.js';
 
 export interface TurndownOptionsProvider {
-  getTurndownOptions: () => TurndownOptions;
+  getTurndownOptions: () => TurndownOptions & { base64Images?: Base64Images };
 }
 
 export interface SelectionConverterService {
@@ -35,10 +36,11 @@ export function createSelectionConverterService(
       : { tabId: tab.id, frameIds: [frameId] };
 
     // Extraction needs the page's live Selection and base URL; conversion runs out of page.
+    const { base64Images, ...options } = turndownOptionsProvider.getTurndownOptions();
     const results = await scriptingAPI.executeScript({
       target,
       func: extractSelectionHtml,
-      args: [onlyIfFocused],
+      args: [onlyIfFocused, base64Images === 'omit'],
     });
 
     const html = results
@@ -49,7 +51,7 @@ export function createSelectionConverterService(
       return '';
     }
 
-    return await converter.convert(html, turndownOptionsProvider.getTurndownOptions());
+    return await converter.convert(html, options);
   }
 
   return {

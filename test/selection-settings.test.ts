@@ -12,6 +12,7 @@ const defaults = {
   fence: '```',
   linkStyle: 'inlined',
   linkReferenceStyle: 'full',
+  base64Images: 'keep',
 };
 
 describe('selection settings', () => {
@@ -40,6 +41,7 @@ describe('selection settings', () => {
     ['fence', ['```', '~~~'], '~~~~'],
     ['linkStyle', ['inlined', 'referenced'], 'inline'],
     ['linkReferenceStyle', ['full', 'collapsed', 'shortcut'], 'FULL'],
+    ['base64Images', ['keep', 'omit'], 'hide'],
   ] as const)('accepts all supported %s values and rejects an unsupported value', async (field, values, invalid) => {
     for (const value of values) {
       storage.data[SelectionSettingKeys[field]] = value;
@@ -82,6 +84,7 @@ describe('selection settings', () => {
     await SelectionSettings.setFence('~~~');
     await SelectionSettings.setLinkStyle('referenced');
     await SelectionSettings.setLinkReferenceStyle('collapsed');
+    await SelectionSettings.setBase64Images('omit');
     expect(await SelectionSettings.getAll()).toEqual({
       bulletListMarker: '+',
       codeBlockStyle: 'indented',
@@ -91,6 +94,7 @@ describe('selection settings', () => {
       fence: '~~~',
       linkStyle: 'referenced',
       linkReferenceStyle: 'collapsed',
+      base64Images: 'omit',
     });
   });
 

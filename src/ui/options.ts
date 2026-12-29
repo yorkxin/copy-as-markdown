@@ -1,7 +1,7 @@
 import '../ensure-browser-global.js'; // Installs `browser` before dependent modules evaluate.
 import { isBulletListMarker } from '../lib/markdown.js';
 import { ensureMarkdownSettingsMigrated, resetSelectionSettings } from '../lib/markdown-settings.js';
-import SelectionSettings, { isEmDelimiter, isHeadingStyle, isLinkReferenceStyle, isStrongDelimiter } from '../lib/selection-settings.js';
+import SelectionSettings, { isBase64Images, isEmDelimiter, isHeadingStyle, isLinkReferenceStyle, isStrongDelimiter } from '../lib/selection-settings.js';
 import { hideFlash, showFlash } from './flash.js';
 
 // This page owns Copy Selection's Markdown formatting settings.
@@ -11,6 +11,7 @@ const EmDelimiterFormId = 'form-selection-em-delimiter';
 const StrongDelimiterFormId = 'form-selection-strong-delimiter';
 const HeadingStyleFormId = 'form-selection-heading-style';
 const LinkStyleFormId = 'form-selection-link-style';
+const Base64ImagesFormId = 'form-selection-base64-images';
 
 // The UI presents four output formats; storage retains Turndown's two independent options.
 type LinkFormat = 'inlined' | 'full' | 'collapsed' | 'shortcut';
@@ -46,7 +47,7 @@ function radioGroup(formId: string, name: string): RadioNodeList | null {
 }
 
 async function loadSettings(): Promise<void> {
-  const { bulletListMarker, codeBlockStyle, emDelimiter, strongDelimiter, headingStyle, fence, linkStyle, linkReferenceStyle } = await SelectionSettings.getAll();
+  const { bulletListMarker, codeBlockStyle, emDelimiter, strongDelimiter, headingStyle, fence, linkStyle, linkReferenceStyle, base64Images } = await SelectionSettings.getAll();
 
   const markers = radioGroup(BulletListMarkerFormId, 'bullet-list-marker');
   if (markers) markers.value = bulletListMarker;
@@ -75,6 +76,9 @@ async function loadSettings(): Promise<void> {
 
   const links = radioGroup(LinkStyleFormId, 'link-style');
   if (links) links.value = linkStyle === 'inlined' ? 'inlined' : linkReferenceStyle;
+
+  const images = radioGroup(Base64ImagesFormId, 'base64-images');
+  if (images) images.value = base64Images;
 }
 
 /** After a failed write, storage is re-read to include concurrent changes from other pages. */
@@ -133,6 +137,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   wireSetting(StrongDelimiterFormId, isStrongDelimiter, SelectionSettings.setStrongDelimiter);
   wireSetting(HeadingStyleFormId, isHeadingStyle, SelectionSettings.setHeadingStyle);
   wireSetting(LinkStyleFormId, isLinkFormat, saveLinkFormat);
+  wireSetting(Base64ImagesFormId, isBase64Images, SelectionSettings.setBase64Images);
   wireReset();
 
   await ensureMarkdownSettingsMigrated();

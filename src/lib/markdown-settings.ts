@@ -106,6 +106,7 @@ export async function resetSelectionSettings(): Promise<void> {
       [SelectionSettingKeys.fence]: SelectionSettingDefaults.fence,
       [SelectionSettingKeys.linkStyle]: SelectionSettingDefaults.linkStyle,
       [SelectionSettingKeys.linkReferenceStyle]: SelectionSettingDefaults.linkReferenceStyle,
+      [SelectionSettingKeys.base64Images]: SelectionSettingDefaults.base64Images,
     },
     exclusiveLegacyKeys: [LegacyMarkdownSettingKeys.codeBlock],
     siblingBulletListMarkerKey: MultipleLinksSettingKeys.bulletListMarker,

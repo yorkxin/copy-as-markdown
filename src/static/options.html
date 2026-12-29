@@ -317,6 +317,26 @@
             </div>
           </fieldset>
         </form>
+        <form id="form-selection-base64-images" class="field">
+          <fieldset>
+            <legend class="label">Embedded Base64 images</legend>
+            <p class="mb-3">Omit embedded images to shorten the copied Markdown. Images with regular URLs are kept.</p>
+            <div class="columns">
+              <div class="column is-half is-flex">
+                <label class="box is-block is-shadowless is-flex-grow-1 radio-card">
+                  <input type="radio" name="base64-images" value="keep"/>
+                  Keep embedded images
+                </label>
+              </div>
+              <div class="column is-half is-flex">
+                <label class="box is-block is-shadowless is-flex-grow-1 radio-card">
+                  <input type="radio" name="base64-images" value="omit"/>
+                  Omit embedded images
+                </label>
+              </div>
+            </div>
+          </fieldset>
+        </form>
       </div>
       <div class="field is-grouped">
         <div class="control">

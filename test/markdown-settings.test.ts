@@ -34,7 +34,7 @@ describe('markdown settings', () => {
 
       expect(settings).toEqual({
         alwaysEscapeLinkBrackets: true,
-        selection: { bulletListMarker: '*', codeBlockStyle: 'indented', emDelimiter: '_', strongDelimiter: '**', headingStyle: 'atx', fence: '```', linkStyle: 'inlined', linkReferenceStyle: 'full' },
+        selection: { bulletListMarker: '*', codeBlockStyle: 'indented', emDelimiter: '_', strongDelimiter: '**', headingStyle: 'atx', fence: '```', linkStyle: 'inlined', linkReferenceStyle: 'full', base64Images: 'keep' },
         multipleLinks: { bulletListMarker: '*', tabGroupIndentation: 'tab' },
       });
     });
@@ -71,7 +71,7 @@ describe('markdown settings', () => {
     it('gives a clean install the current defaults', async () => {
       expect(await loadMarkdownSettings()).toEqual({
         alwaysEscapeLinkBrackets: false,
-        selection: { bulletListMarker: '-', codeBlockStyle: 'fenced', emDelimiter: '_', strongDelimiter: '**', headingStyle: 'atx', fence: '```', linkStyle: 'inlined', linkReferenceStyle: 'full' },
+        selection: { bulletListMarker: '-', codeBlockStyle: 'fenced', emDelimiter: '_', strongDelimiter: '**', headingStyle: 'atx', fence: '```', linkStyle: 'inlined', linkReferenceStyle: 'full', base64Images: 'keep' },
         multipleLinks: { bulletListMarker: '-', tabGroupIndentation: 'spaces' },
       });
     });
@@ -108,7 +108,7 @@ describe('markdown settings', () => {
 
       expect(await readMarkdownSettings()).toEqual({
         alwaysEscapeLinkBrackets: true,
-        selection: { bulletListMarker: '-', codeBlockStyle: 'fenced', emDelimiter: '_', strongDelimiter: '**', headingStyle: 'atx', fence: '```', linkStyle: 'inlined', linkReferenceStyle: 'full' },
+        selection: { bulletListMarker: '-', codeBlockStyle: 'fenced', emDelimiter: '_', strongDelimiter: '**', headingStyle: 'atx', fence: '```', linkStyle: 'inlined', linkReferenceStyle: 'full', base64Images: 'keep' },
         multipleLinks: { bulletListMarker: '*', tabGroupIndentation: 'tab' },
       });
       expect(storage.data['custom_formats.multiple-links.1.name']).toBe('My Format');
@@ -132,7 +132,7 @@ describe('markdown settings', () => {
 
       expect(await readMarkdownSettings()).toEqual({
         alwaysEscapeLinkBrackets: true,
-        selection: { bulletListMarker: '+', codeBlockStyle: 'indented', emDelimiter: '*', strongDelimiter: '__', headingStyle: 'setext', fence: '~~~', linkStyle: 'referenced', linkReferenceStyle: 'shortcut' },
+        selection: { bulletListMarker: '+', codeBlockStyle: 'indented', emDelimiter: '*', strongDelimiter: '__', headingStyle: 'setext', fence: '~~~', linkStyle: 'referenced', linkReferenceStyle: 'shortcut', base64Images: 'keep' },
         multipleLinks: { bulletListMarker: '-', tabGroupIndentation: 'spaces' },
       });
     });
@@ -200,10 +200,11 @@ describe('markdown settings', () => {
       expect(storage.data['selection.markdown.codeBlockStyle']).toBe('fenced');
       expect(storage.data['selection.markdown.linkStyle']).toBe('inlined');
       expect(storage.data['selection.markdown.linkReferenceStyle']).toBe('full');
+      expect(storage.data['selection.markdown.base64Images']).toBe('keep');
 
       const migrated = await loadMarkdownSettings();
       expect(migrated.multipleLinks.bulletListMarker).toBe('*');
-      expect(migrated.selection).toEqual({ bulletListMarker: '-', codeBlockStyle: 'fenced', emDelimiter: '_', strongDelimiter: '**', headingStyle: 'atx', fence: '```', linkStyle: 'inlined', linkReferenceStyle: 'full' });
+      expect(migrated.selection).toEqual({ bulletListMarker: '-', codeBlockStyle: 'fenced', emDelimiter: '_', strongDelimiter: '**', headingStyle: 'atx', fence: '```', linkStyle: 'inlined', linkReferenceStyle: 'full', base64Images: 'keep' });
     });
 
     it('does not spend the shared legacy marker for a sibling value it cannot read', async () => {
@@ -222,6 +223,7 @@ describe('markdown settings', () => {
     it('watches both link settings for background refresh', () => {
       expect(markdownSettingsKeys).toContain('selection.markdown.linkStyle');
       expect(markdownSettingsKeys).toContain('selection.markdown.linkReferenceStyle');
+      expect(markdownSettingsKeys).toContain('selection.markdown.base64Images');
     });
 
     it('does not migrate', async () => {
