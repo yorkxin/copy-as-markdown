@@ -8,15 +8,20 @@ import TurndownService from 'turndown';
 // Turndown wraps <p> with blank lines, and inside <li> that becomes an indented
 // blank line between bullet items (e.g. "- item\n    \n- item"), which breaks
 // tight-list formatting for common selections like <li><p>...</p></li>.
-// This rule flattens only single-paragraph list items and leaves multi-paragraph
-// or nested-list items on Turndown's default loose-list behavior.
+// A single paragraph can also introduce a sublist. Turndown already prefixes a
+// trailing sublist with a newline, so the paragraph needs no extra break.
 const singleParagraphInListItemRule: Rule = {
   filter(node) {
     const parent = node.parentElement;
+    if (node.nodeName !== 'P' || parent?.nodeName !== 'LI')
+      return false;
+    if (parent.childElementCount === 1)
+      return true;
+
     return (
-      node.nodeName === 'P'
-      && parent?.nodeName === 'LI'
-      && parent.childElementCount === 1
+      parent.childElementCount === 2
+      && node.nextElementSibling?.matches('ul, ol') === true
+      && !Array.from(parent.childNodes).some(child => child.nodeType === Node.TEXT_NODE && child.textContent?.trim())
     );
   },
   replacement(content) {

@@ -17,6 +17,31 @@ describe('htmlToMarkdown', () => {
       .toBe('-   a\n-   b');
   });
 
+  it('keeps a paragraph followed by a nested list tight', () => {
+    const html = '<ol><li><p>First <strong>category</strong></p>\n'
+      + '<ul><li><p>A</p></li><li><p>B</p></li></ul></li>'
+      + '<li><p>Second</p><ul><li>C</li></ul></li></ol>';
+    expect(htmlToMarkdown(html, OPTS))
+      .toBe('1.  First **category**\n    -   A\n    -   B\n2.  Second\n    -   C');
+  });
+
+  it('keeps a nested ordered list tight at each level', () => {
+    const html = '<ul><li><p>Outer</p><ol><li><p>Middle</p>'
+      + '<ol><li>Inner</li></ol></li></ol></li></ul>';
+    expect(htmlToMarkdown(html, OPTS)).toBe('-   Outer\n    1.  Middle\n        1.  Inner');
+  });
+
+  it('preserves paragraph breaks before a sublist in a loose item', () => {
+    const html = '<ul><li><p>First</p><p>Second</p><ul><li>Third</li></ul></li></ul>';
+    expect(htmlToMarkdown(html, OPTS))
+      .toBe('-   First\n    \n    Second\n    \n    -   Third');
+  });
+
+  it('preserves breaks around text outside the introductory paragraph', () => {
+    const html = '<ul><li><p>First</p>Second<ul><li>Third</li></ul></li></ul>';
+    expect(htmlToMarkdown(html, OPTS)).toBe('-   First\n    \n    Second\n    -   Third');
+  });
+
   it('keeps loose formatting for multi-paragraph list items', () => {
     expect(htmlToMarkdown('<ul><li><p>a</p><p>b</p></li></ul>', OPTS))
       .toBe('-   a\n    \n    b');

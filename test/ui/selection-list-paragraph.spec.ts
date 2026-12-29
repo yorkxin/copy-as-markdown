@@ -41,11 +41,11 @@ describe('selectionToMarkdown list-item paragraph handling', () => {
     expect(md).toBe('-   a\n    \n    b');
   });
 
-  it('keeps spacing before nested list when paragraph is not only child', async () => {
+  it('places a nested list directly below its introductory paragraph', async () => {
     const html = '<ul><li><p>a</p><ul><li>b</li></ul></li></ul>';
     const md = await convertSelectionToMarkdown(html);
 
-    expect(md).toBe('-   a\n    \n    -   b');
+    expect(md).toBe('-   a\n    -   b');
   });
 
   it('does not affect list items without p wrappers', async () => {
