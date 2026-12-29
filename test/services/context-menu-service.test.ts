@@ -260,12 +260,14 @@ describe('contextMenuService', () => {
       expect(createMock).toHaveBeenCalledWith(
         expect.objectContaining({
           id: 'all-tabs-link-as-list',
+          title: 'Copy All Tabs in This Window',
         }),
       );
 
       expect(createMock).toHaveBeenCalledWith(
         expect.objectContaining({
           id: 'all-tabs-link-as-task-list',
+          title: 'Copy All Tabs in This Window (Task List)',
         }),
       );
 

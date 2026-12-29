@@ -197,7 +197,7 @@ function createAllTabsMenus(
   if (builtInStyles.tabLinkList) {
     menus = menus.concat({
       id: ContextMenuIds.AllTabsLinkAsList,
-      title: 'Copy All Tabs',
+      title: 'Copy All Tabs in This Window',
       type: 'normal',
       contexts: ['tab'],
     });
@@ -206,7 +206,7 @@ function createAllTabsMenus(
   if (builtInStyles.tabTaskList) {
     menus = menus.concat({
       id: ContextMenuIds.AllTabsLinkAsTaskList,
-      title: 'Copy All Tabs (Task List)',
+      title: 'Copy All Tabs in This Window (Task List)',
       type: 'normal',
       contexts: ['tab'],
     });
@@ -215,7 +215,7 @@ function createAllTabsMenus(
   if (builtInStyles.tabTitleList) {
     menus = menus.concat({
       id: ContextMenuIds.AllTabsTitleAsList,
-      title: 'Copy All Tab Titles',
+      title: 'Copy All Tab Titles in This Window',
       type: 'normal',
       contexts: ['tab'],
     });
@@ -224,7 +224,7 @@ function createAllTabsMenus(
   if (builtInStyles.tabUrlList) {
     menus = menus.concat({
       id: ContextMenuIds.AllTabsUrlAsList,
-      title: 'Copy All Tab URLs',
+      title: 'Copy All Tab URLs in This Window',
       type: 'normal',
       contexts: ['tab'],
     });
@@ -233,7 +233,7 @@ function createAllTabsMenus(
   for (const format of multipleLinksFormats) {
     menus = menus.concat({
       id: `all-tabs-custom-format-${format.slot}`,
-      title: `Copy All Tabs (${format.displayName})`,
+      title: `Copy All Tabs in This Window (${format.displayName})`,
       type: 'normal',
       contexts: ['tab'],
     });

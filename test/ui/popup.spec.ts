@@ -118,6 +118,7 @@ describe('popup UI', () => {
   });
 
   it('renders tab counts from the current window', async () => {
+    await expect.element(page.getByRole('group', { name: 'All tabs in this window' })).toBeVisible();
     await expect.element(page.getByTestId('display-count-all-tabs')).toHaveTextContent('3');
     await expect.element(page.getByTestId('display-count-highlighted-tabs')).toHaveTextContent('2');
   });
