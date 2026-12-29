@@ -76,6 +76,31 @@
           <button id="reset" data-testid="reset-advanced" type="button" class="button is-outlined is-danger">Restore Advanced Defaults</button>
         </div>
       </div>
+      <section class="box content mt-5" aria-labelledby="settings-backup">
+        <h2 class="title is-4" id="settings-backup">Back up and restore settings</h2>
+        <p>Move your formats, menu choices and preferences between browsers with a JSON file.
+          The file contains your custom templates. Keep it private and only import files you trust.
+          Browser permissions are managed separately.</p>
+        <div class="field">
+          <button id="export-settings" type="button" class="button">Export settings</button>
+        </div>
+        <div class="field">
+          <label class="label" for="import-settings">Import settings</label>
+          <input id="import-settings" type="file" accept=".json,application/json" aria-describedby="import-help" />
+          <p class="help" id="import-help">After confirmation, settings in the file will replace the corresponding
+            preferences in this browser and sync to your other devices if browser sync is enabled.</p>
+        </div>
+        <p id="backup-status" role="status"></p>
+        <dialog id="confirm-import" aria-labelledby="confirm-import-message">
+          <form method="dialog">
+            <p id="confirm-import-message"></p>
+            <div class="buttons">
+              <button class="button" value="cancel" autofocus>Cancel</button>
+              <button class="button is-primary" value="import">Confirm import</button>
+            </div>
+          </form>
+        </dialog>
+      </section>
     </div>
   </div>
 </div>

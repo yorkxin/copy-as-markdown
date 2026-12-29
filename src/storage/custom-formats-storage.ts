@@ -5,13 +5,17 @@ function storageKeyOf(context: Context, slot: string, attribute: string): string
   return `custom_formats.${context}.${slot}.${attribute}`;
 }
 
+export function slotDefaults(context: Context, slot: string): Record<string, string | boolean> {
+  return {
+    [storageKeyOf(context, slot, 'name')]: '',
+    [storageKeyOf(context, slot, 'template')]: '',
+    [storageKeyOf(context, slot, 'show_in_menus')]: false,
+  };
+}
+
 export default {
   async get(context: Context, slot: string): Promise<CustomFormat> {
-    const stored = await browser.storage.sync.get({
-      [storageKeyOf(context, slot, 'name')]: '',
-      [storageKeyOf(context, slot, 'template')]: '',
-      [storageKeyOf(context, slot, 'show_in_menus')]: false,
-    });
+    const stored = await browser.storage.sync.get(slotDefaults(context, slot));
 
     return new CustomFormat({
       slot,
